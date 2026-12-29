@@ -67,6 +67,12 @@ document.getElementById('out').innerHTML=html;
 function chat(){
 var t=document.getElementById('c').value.toLowerCase();
 document.getElementById('reply').innerHTML=t.indexOf('otp')>-1?'Never share your OTP with anyone.':'Your query is routed to banking support.';
+if(t.indexOf('balance')>-1)document.getElementById('reply').innerHTML='Your account balance is Rs. 25450.';
+if(t.indexOf('card')>-1)document.getElementById('reply').innerHTML='Please check your card status or visit nearest branch.';
+if(t.indexOf('transfer')>-1)document.getElementById('reply').innerHTML='You can transfer money using NEFT, IMPS or UPI.';
+if(t.indexOf('password')>-1)document.getElementById('reply').innerHTML='Use Forgot Password option to reset your password.';
+if(t.indexOf('fraud')>-1)document.getElementById('reply').innerHTML='Your fraud complaint is registered. Our team will contact you.';
+if(t.indexOf('blocked')>-1)document.getElementById('reply').innerHTML='Your account is blocked. Please visit nearest branch with ID proof.';
 }
 analyze();
 </script></body></html>
