@@ -37,7 +37,8 @@ var intent='General Support';
 if(low.indexOf('otp')>-1||low.indexOf('fraud')>-1)intent='Fraud Report';
 else if(low.indexOf('balance')>-1)intent='Balance Enquiry';
 else if(low.indexOf('card')>-1)intent='Card Support';
-var risk=(low.indexOf('otp')>-1||low.indexOf('asking')>-1)?'High':'Low';
+var risk=(low.indexOf('otp')>-1||low.indexOf('asking')>-1||low.indexOf('fraud')>-1
+)?'High':'Low';
 var sentiment=risk=='High'?'Negative':'Neutral';
 var bow={},i;
 for(i=0;i<words.length;i++)bow[words[i]]=(bow[words[i]]||0)+1;
