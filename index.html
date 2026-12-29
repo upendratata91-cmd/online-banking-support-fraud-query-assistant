@@ -39,7 +39,7 @@ else if(low.indexOf('balance')>-1)intent='Balance Enquiry';
 else if(low.indexOf('card')>-1)intent='Card Support';
 var risk=(low.indexOf('otp')>-1||low.indexOf('asking')>-1||low.indexOf('fraud')>-1
 )?'High':'Low';
-var sentiment=risk=='High'?'Negative':'Neutral';
+var sentiment=risk=='High'?'Negative':((low.indexOf('happy')>-1||low.indexOf('good')>-1||low.indexOf('thank')>-1)?'Positive':'Neutral');
 var bow={},i;
 for(i=0;i<words.length;i++)bow[words[i]]=(bow[words[i]]||0)+1;
 var grams=[];
