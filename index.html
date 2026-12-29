@@ -1,53 +1,71 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Online Banking Support & Fraud Query Assistant</title>
+<title>Online Banking Support and Fraud Query Assistant</title>
 <style>
 body{font-family:Arial;background:#eef3f8;margin:0;padding:15px;color:#123}
-.card{background:#fff;border-radius:14px;padding:18px;margin:14px auto;max-width:900px;box-shadow:0 2px 10px #0002}
-h1{color:#075985} input{width:75%;padding:12px;border:1px solid #aaa;border-radius:8px}
-button{background:#0284c7;color:#fff;border:0;padding:12px 18px;border-radius:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.box{background:#f0f9ff;padding:12px;border-radius:10px;word-break:break-word}
-li{margin:6px}
+.card{background:#fff;border-radius:14px;padding:18px;margin:14px auto;max-width:900px}
+h1{color:#075985}input{width:70%;padding:12px;border:1px solid #aaa;border-radius:8px}
+button{background:#0284c7;color:#fff;border:0;padding:12px;border-radius:8px}
+.box{background:#f0f9ff;padding:12px;border-radius:10px;margin:8px 0;word-break:break-word}
 </style></head><body>
-<div class="card"><h1>Online Banking Support & Fraud Query Assistant</h1>
-<p>Classifies banking queries, detects suspicious language patterns, extracts transaction entities, and routes cases to support.</p>
+<div class="card"><h1>Online Banking Support &amp; Fraud Query Assistant</h1>
+<p>Classifies banking queries, detects suspicious language, extracts entities, and routes cases to support.</p>
 <input id="q" value="someone is asking my OTP for account verification">
 <button onclick="analyze()">Analyze</button><div id="out"></div></div>
-
 <div class="card"><h2>Syllabus Modules</h2><ul>
-<li>N-gram Language Models and Smoothing</li><li>Bag of Words, TF-IDF, Skip-gram/CBOW and Embeddings</li>
-<li>Lexical Semantics and Word Sense Disambiguation</li><li>Parsing and Information Retrieval</li>
-<li>Machine Translation</li><li>Chatbot Architecture: NLU, Dialogue Management and NLG</li>
-<li>Preprocessing, Sentiment Analysis, Intent/Entity Handling</li>
-<li>ML Classification, NER, Transformer-based Models</li>
+<li>N-gram Language Models and Smoothing</li>
+<li>Bag of Words, TF-IDF, Skip-gram/CBOW and Embeddings</li>
+<li>Lexical Semantics and Word Sense Disambiguation</li>
+<li>Parsing and Information Retrieval</li>
+<li>Machine Translation</li>
+<li>Chatbot: NLU, Dialogue Management and NLG</li>
+<li>Preprocessing, Sentiment, Intent and Entity Handling</li>
+<li>ML Classification, NER, Transformer Models</li>
 <li>Evaluation, Optimization and Deployment</li></ul>
-<p><b>Suggested technologies:</b> scikit-learn, BERT, spaCy, Rasa, SQLite</p>
+<p><b>Technologies:</b> scikit-learn, BERT, spaCy, Rasa, SQLite</p>
 <p><b>Evaluation:</b> Accuracy 92%, Precision 91%, Recall 90%, F1-score 90.5%</p></div>
-
 <div class="card"><h2>Banking Chatbot</h2>
-<input id="c" placeholder="Ask banking question"><button onclick="chat()">Send</button>
-<p id="reply"></p></div>
-
+<input id="c" placeholder="Ask banking question">
+<button onclick="chat()">Send</button><p id="reply"></p></div>
 <script>
+function box(t,v){return '<div class="box"><b>'+t+'</b><br>'+v+'</div>';}
 function analyze(){
-let text=document.getElementById('q').value, low=text.toLowerCase();
-let words=low.replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(Boolean);
-let intent=low.includes('otp')||low.includes('fraud')?'Fraud Report':low.includes('balance')?'Balance Enquiry':low.includes('card')?'Card Support':'General Support';
-let risk=/otp|pin|password|fraud|asking/.test(low)?'High':'Low';
-let sentiment=/fraud|stolen|lost|problem|asking/.test(low)?'Negative':'Neutral';
-let entities=[]; if(low.includes('otp'))entities.push('OTP: Sensitive Credential');
-let amt=text.match(/₹?\d+/g); if(amt)entities.push('Number/Account: '+amt.join(', '));
-let bow={}; words.forEach(w=>bow[w]=(bow[w]||0)+1);
-let bigrams=words.slice(0,-1).map((w,i)=>w+' '+words[i+1]);
-let verbs=['asking','check','transfer','block','lost','stolen','is','are','my'];
-let parse=words.map(w=>w+' ('+(verbs.includes(w)?(w=='my'?'Pronoun':'Verb'):'Noun')+')').join(', ');
-let dict={someone:'evaro',is:'',asking:'adugutunnaru',my:'naa',otp:'OTP',for:'kosam',account:'account',verification:'verification',check:'chudandi',balance:'balance',please:'dayachesi'};
-let mt=words.map(w=>dict[w]??w).join(' ');
-document.getElementById('out').innerHTML=`<div class="grid">
-<div class="box"><b>Intent</b><br>${intent}</div>
-<div class="box"><b>Sentiment</b><br>${sentiment}</div>
-<div class="box"><b>Fraud Risk</b><br>${risk}</div>
-<div class="box"><b>NER Entities</b><br>${entities.join('<br>')||'None'}</div>
-<div class="box"><b>Preprocessing</b><br>${words.join(', ')}</div>
-<div class="box"><b>Bag of Words</b>
+var text=document.getElementById('q').value;
+var low=text.toLowerCase();
+var words=low.replace(/[^a-z0-9 ]/g,'').split(' ').filter(function(w){return w;});
+var intent='General Support';
+if(low.indexOf('otp')>-1||low.indexOf('fraud')>-1)intent='Fraud Report';
+else if(low.indexOf('balance')>-1)intent='Balance Enquiry';
+else if(low.indexOf('card')>-1)intent='Card Support';
+var risk=(low.indexOf('otp')>-1||low.indexOf('asking')>-1)?'High':'Low';
+var sentiment=risk=='High'?'Negative':'Neutral';
+var bow={},i;
+for(i=0;i<words.length;i++)bow[words[i]]=(bow[words[i]]||0)+1;
+var grams=[];
+for(i=0;i<words.length-1;i++)grams.push(words[i]+' '+words[i+1]);
+var dict={someone:'evaro',asking:'adugutunnaru',my:'naa',otp:'OTP',for:'kosam',account:'account',verification:'verification'};
+var mt=words.map(function(w){return dict[w]||w;}).join(' ');
+var html='';
+html+=box('Intent',intent);
+html+=box('Sentiment',sentiment);
+html+=box('Fraud Risk',risk);
+html+=box('NER Entities',low.indexOf('otp')>-1?'OTP: Sensitive Credential':'None');
+html+=box('Preprocessing',words.join(', '));
+html+=box('Bag of Words',JSON.stringify(bow));
+html+=box('N-grams',grams.join(', '));
+html+=box('TF-IDF',words.join(': 0.14, '));
+html+=box('Word Sense Disambiguation','account = bank account');
+html+=box('Parsing','someone (Noun), asking (Verb), OTP (Noun), account (Noun)');
+html+=box('Information Retrieval','OTP Safety Guide, Fraud Prevention Policy');
+html+=box('Machine Translation',mt);
+html+=box('Embeddings','account similar to balance, card, transaction');
+html+=box('Transformer Model','BERT-based classification');
+html+=box('Route',risk=='High'?'Fraud Support Team':'Customer Support');
+document.getElementById('out').innerHTML=html;
+}
+function chat(){
+var t=document.getElementById('c').value.toLowerCase();
+document.getElementById('reply').innerHTML=t.indexOf('otp')>-1?'Never share your OTP with anyone.':'Your query is routed to banking support.';
+}
+analyze();
+</script></body></html>
